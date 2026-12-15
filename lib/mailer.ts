@@ -160,6 +160,19 @@ export async function sendStreakAlert(opts: {
 
   if (sent === 0) return { ok: false, error: lastError ?? "no emails sent" };
   console.log(`[mailer] streak alert sent to ${sent}/${messages.length} (${opts.league})`);
+    // Post the same streak alert to Discord (best effort).
+    try {
+          const webhook = process.env.FTM_DISCORD_WEBHOOK;
+          if (webhook) {
+                  await fetch(webhook, {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({ content: opts.text }),
+                  });
+          }
+    } catch (err) {
+          console.error("[mailer] discord streak alert post failed", err);
+    }
   return { ok: true, sent };
 }
 
